@@ -451,7 +451,17 @@ function openForm(p = null) {
     resetForm();
   }
   ensurePreviewSettings(); renderPreviews(); renderCropEditor(); togglePromotionFields();
-  $('#productForm').classList.remove('hidden');
+  const form = $('#productForm');
+  form.classList.remove('hidden');
+
+  // Al editar una referencia, lleva el formulario a la vista automáticamente
+  // dentro del panel de administración y deja el cursor listo en la referencia.
+  if (p) {
+    requestAnimationFrame(() => {
+      form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      $('#pRef')?.focus({ preventScroll: true });
+    });
+  }
 }
 
 function ensurePreviewSettings() {
