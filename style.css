@@ -40,3 +40,126 @@
 
 /* CARGA DE FOTOS POR ARRASTRAR Y SOLTAR */
 .upload-box{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:76px;border:2px dashed #c9d9ed;cursor:pointer;transition:.2s}.upload-box .drop-hint{font-size:9px;font-weight:600;letter-spacing:.04em;color:#7a8797;text-align:center}.upload-box.drag-active{border-color:var(--blue);background:#edf5ff;color:var(--blue);transform:scale(1.01);box-shadow:0 0 0 4px rgba(7,89,201,.08)}.upload-box.drag-active .drop-hint{color:var(--blue)}
+
+/* SELECTOR DE CATÁLOGOS · NUEVA PANTALLA DE INICIO */
+.home-view .header{min-height:112px;justify-content:center}
+.home-view .header-tools{display:none}
+.home-view .logo-slot{margin:auto}
+.catalog-home{width:min(1160px,92vw);margin:0 auto;min-height:calc(100svh - 112px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-content:center;padding:36px 0 90px}
+.catalog-choice{min-height:350px;aspect-ratio:1.13;position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:20px;text-align:left;border:1px solid #dbe6f5;border-radius:24px;overflow:hidden;padding:clamp(24px,4vw,55px);transition:transform .2s,box-shadow .2s;border-color:#c9d8ec}
+.catalog-choice:hover{transform:translateY(-4px);box-shadow:0 20px 50px rgba(7,59,147,.15)}
+.catalog-choice:focus-visible,.back-home:focus-visible{outline:3px solid #00a6ff;outline-offset:4px}
+.choice-sun{background:linear-gradient(155deg,#0746a2 0%,#0759c9 53%,#003278 100%);color:white;border-color:#0759c9}
+.choice-frames{background:linear-gradient(155deg,#fff 0%,#f0f6ff 100%);color:#003b93}
+.catalog-choice:before,.catalog-choice:after{content:'';position:absolute;pointer-events:none;border:1px solid currentColor;opacity:.12;border-radius:50%;width:76%;aspect-ratio:1;top:-35%;right:-23%}
+.catalog-choice:after{width:59%;right:-14%;top:-27%}
+.choice-title{z-index:1;font-size:clamp(32px,5vw,70px);line-height:.98;letter-spacing:-.055em;font-weight:800;max-width:100%}
+.choice-link{z-index:1;display:inline-flex;align-items:center;gap:12px;font-size:11px;font-weight:800;letter-spacing:.12em}
+.choice-link span{display:grid;place-items:center;width:31px;height:31px;border:1px solid currentColor;border-radius:50%;font-size:18px;letter-spacing:0}
+.catalog-navigation{padding:15px 4vw 0;display:flex;align-items:center;gap:15px;font-size:11px;color:var(--blue);font-weight:800;letter-spacing:.08em}
+.back-home{background:#fff;border:1px solid #d6e3f4;color:var(--blue);border-radius:20px;padding:9px 14px;font-size:10px;font-weight:800}
+.catalog-navigation #catalogName{border-left:1px solid #dbe6f5;padding-left:15px}
+.sun-category-button{border-bottom:1px solid #edf2f8}
+.sun-category-button.active-all{background:#eaf3ff;color:var(--blue)}
+.sun-fields{margin:0;padding:12px 14px 15px;border:1px solid #d8e3f1;border-radius:12px;background:#f7fbff;min-width:0}
+.sun-fields legend{font-size:10px;font-weight:800;color:var(--blue);padding:0 6px}
+.sun-fields small{font-size:10px;color:var(--muted);display:block;margin-bottom:10px}
+.sun-checkboxes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sun-checkboxes label{display:flex!important;align-items:center;gap:8px;font-size:10px;font-weight:700;border:1px solid #dbe6f4;background:white;border-radius:8px;padding:9px;min-width:0;cursor:pointer}
+.sun-checkboxes input{accent-color:var(--blue);width:17px;height:17px;flex:none;margin:0;padding:0}
+.sun-checkboxes label:has(input:checked){border-color:var(--blue);color:var(--blue);background:#eef5ff}
+.visibility-field{background:#eef5ff;border:1px solid #dbe6f5;border-radius:9px;padding:10px}
+.admin-filters{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:8px;margin:20px 0 10px}
+.admin-filters input,.admin-filters select,.import-options select{width:100%;min-width:0;height:42px;padding:9px 10px;border:1px solid #ccdbe9;background:white;border-radius:8px;font-size:11px}
+.admin-list-count{font-size:11px;color:var(--muted);margin-bottom:10px}
+.admin-row .admin-product-info{min-width:0;overflow-wrap:anywhere}
+.admin-row .product-state{display:inline-block;margin-top:6px;padding:4px 8px;border-radius:10px;font-size:9px;line-height:1.15;font-weight:800}
+.product-state.is-visible{color:#17623c;background:#e6f6ed}
+.product-state.is-hidden{color:#9e4425;background:#fff0e6}
+.row-actions .visibility-toggle{border-color:#cdddf5;color:#0759c9;background:#eff5ff;font-weight:700}
+.row-actions .visibility-toggle:hover{background:#dfeaff}
+.row-actions button:disabled,.primary-btn:disabled{opacity:.55;cursor:wait}
+.admin-row .row-actions{flex-wrap:wrap;justify-content:flex-end}
+.import-options{background:#f7fbff;border:1px solid #d8e3f1;padding:16px;border-radius:12px;margin-bottom:20px;display:grid;gap:13px}
+.import-options>label{font-size:10px;font-weight:800;display:grid;gap:6px}
+.import-options select{max-width:290px}
+.import-option-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+@media(max-width:750px){
+  .home-view .header{min-height:100px;display:flex;align-items:center;justify-content:center}
+  .home-view .brand-area{justify-content:center}
+  .catalog-home{min-height:calc(100svh - 100px);gap:12px;padding:22px 0 80px}
+  .catalog-choice{min-height:235px;aspect-ratio:0.9;padding:20px;gap:15px;border-radius:16px}
+  .choice-title{font-size:clamp(20px,5.5vw,42px);overflow-wrap:normal}
+  .choice-link{font-size:9px;gap:6px;letter-spacing:0}
+  .choice-link span{width:22px;height:22px;font-size:13px;flex:none}
+  .sun-checkboxes{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .admin-filters{grid-template-columns:1fr 1fr}
+  .admin-filters input{grid-column:1/-1}
+  .admin-row{grid-template-columns:44px minmax(0,1fr);gap:9px}
+  .admin-row img{width:44px;height:44px}
+  .admin-row .row-actions{grid-column:1/-1;justify-content:flex-end}
+}
+@media(max-width:360px){.catalog-home{grid-template-columns:1fr;align-content:start}.catalog-choice{min-height:175px;aspect-ratio:auto}.choice-title{font-size:32px}.sun-checkboxes{grid-template-columns:1fr}}
+
+/* V25 · GAFAS DE SOL: misma ventana 3:4 en el catálogo y el editor.
+   Se conservan el tamaño y el CSS de todas las tarjetas de MONTURAS. */
+.card.sun-card .photo{aspect-ratio:3/4;background:#fff}
+.card.sun-card .photo>img:not(.novedad-star),
+.sun-preview .crop-stage img{
+  object-fit:contain;
+  object-position:var(--px,50%) var(--py,50%);
+  transform:scale(var(--pz,1));
+  transform-origin:var(--px,50%) var(--py,50%);
+}
+.card.sun-card:hover .photo>img:not(.novedad-star){transform:scale(var(--pz,1))}
+.sun-preview .crop-stage{
+  width:min(100%,420px);height:auto;aspect-ratio:3/4;
+  background:#fff;border:0;outline:1px solid #d5dfeb;
+}
+.sun-preview #cropRatioHint{color:var(--blue);font-weight:700}
+.sun-preview .preview-slot{height:auto;aspect-ratio:3/4}
+.sun-preview .preview-slot img,.sun-preview .crop-thumb img{object-fit:contain;object-position:center}
+@media(max-width:700px){
+  .sun-preview .crop-stage{width:min(100%,420px);height:auto;aspect-ratio:3/4}
+}
+
+/* V26 · Acceso por PIN: la página se mantiene cerrada mientras se verifica el servidor. */
+.public-access-locked > header,.public-access-locked > main,
+.admin-access-locked > header,.admin-access-locked > main,
+.admin-access-locked > #adminBar,.admin-access-locked > #adminBtn{display:none!important}
+.pin-gate{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 20% 10%,#e0edff 0%,#f5f8fc 54%,#eaf2ff 100%)}
+.pin-card{width:min(100%,440px);display:grid;gap:15px;padding:36px 32px;border:1px solid #d8e5f6;border-radius:22px;background:#fff;box-shadow:0 24px 75px #15366518}
+.pin-logo{width:190px;max-width:100%;height:75px;object-fit:contain;justify-self:center;margin:0 0 10px}
+.pin-card h1{font-size:19px;letter-spacing:.04em;color:var(--blue);text-align:center;margin:0 0 9px}
+.pin-card label,.pin-profile label{display:block;font-size:11px;letter-spacing:.04em;font-weight:800;color:#4d5a6b}
+.pin-card input,.pin-profile input{width:100%;border:1px solid #d7e1ee;border-radius:8px;color:#142437;background:#f9fbff;padding:13px 14px;font:inherit;min-width:0}
+.pin-card input{font-size:18px;text-align:center;letter-spacing:.16em}
+.pin-card input::placeholder{font-size:12px;letter-spacing:.09em}
+.pin-card input:focus,.pin-profile input:focus{outline:2px solid #93bfff;outline-offset:1px}
+.pin-card .primary-btn{width:100%;margin-top:3px;min-height:46px}
+.pin-message{margin:0;font-size:11px;font-weight:700;line-height:1.5;color:#245a9f;overflow-wrap:anywhere;min-height:1.5em}
+.pin-card .pin-message{text-align:center}
+.public-access-bar{display:flex;justify-content:flex-end;gap:13px;align-items:center;padding:9px 4vw;background:#eaf3ff;color:var(--blue);border-bottom:1px solid #d7e5f7;font-size:10px;font-weight:800;letter-spacing:.05em}
+.public-access-bar button{font-size:10px}
+.pin-management-button{border-color:#bccfeb;color:var(--blue)}
+.pin-management{margin:12px 0 20px;background:#f5f9ff;border:1px solid #d4e1f3;border-radius:15px;padding:18px}
+.pin-management-heading h3{font-size:15px;margin:0 0 6px;color:var(--blue)}
+.pin-management-heading p,.pin-management-note{font-size:10px;color:#475972;line-height:1.6;margin:0 0 14px}
+.pin-profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pin-profile{display:grid;align-content:start;gap:9px;background:#fff;border:1px solid #d7e1ee;border-radius:12px;padding:15px}
+.pin-profile-heading{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap}
+.pin-profile-heading h4{font-size:13px;color:var(--blue);margin:0}
+.pin-profile p{font-size:10px;line-height:1.5;color:#56677c;margin:0;min-height:30px}
+.pin-status{border-radius:20px;background:#edf0f5;color:#52637a;font-size:9px;font-weight:800;padding:4px 7px}
+.pin-status.is-configured{background:#e1f5e9;color:#187349}
+.pin-profile button{margin-top:5px;font-size:10px}
+.pin-profile .pin-message{color:#245a9f;min-height:30px}
+.pin-management-note{margin:13px 0 0}
+.pin-card button:disabled,.pin-profile button:disabled{opacity:.6;cursor:wait}
+@media(max-width:650px){
+ .pin-gate{padding:16px}
+ .pin-card{padding:28px 22px}
+ .pin-profile-grid{grid-template-columns:1fr}
+ .public-access-bar{justify-content:space-between;gap:8px;font-size:9px}
+ .public-access-bar button{font-size:9px;padding:8px 10px}
+}

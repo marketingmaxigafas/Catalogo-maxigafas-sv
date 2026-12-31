@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
   <title>ADMINISTRACIÓN · MAXIGAFAS</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=26">
 </head>
-<body class="admin-portal">
+<body class="admin-portal home-view admin-access-locked">
 <header class="header">
   <div class="brand-area"><div class="logo-slot"><img id="brandLogo" src="logo-maxigafas.png" alt="MAXIGAFAS"></div></div>
   <div class="header-tools">
@@ -23,12 +23,26 @@
   </div>
 </header>
 
-<div id="adminBar" class="admin-bar hidden"><span>● MODO ADMINISTRADOR ACTIVO</span><button id="logoutBtn">CERRAR SESIÓN</button></div>
+<div id="adminBar" class="admin-bar hidden"><span>● MODO ADMINISTRADOR ACTIVO</span></div>
 
 <main>
 
 
-  <div class="catalog-layout">
+  <section id="catalogHome" class="catalog-home" aria-label="ELEGIR CATÁLOGO">
+    <button type="button" class="catalog-choice choice-sun" data-catalog="sol">
+      <span class="choice-title">GAFAS DE SOL</span>
+      <span class="choice-link">VER CATÁLOGO <span aria-hidden="true">↗</span></span>
+    </button>
+    <button type="button" class="catalog-choice choice-frames" data-catalog="monturas">
+      <span class="choice-title">MONTURAS</span>
+      <span class="choice-link">VER CATÁLOGO <span aria-hidden="true">↗</span></span>
+    </button>
+  </section>
+  <nav id="catalogNavigation" class="catalog-navigation hidden" aria-label="NAVEGACIÓN DEL CATÁLOGO">
+    <button id="backHome" type="button" class="back-home">← VOLVER AL INICIO</button>
+    <span id="catalogName"></span>
+  </nav>
+  <div id="catalogLayout" class="catalog-layout hidden">
     <aside class="sidebar">
       <button id="catalogToggle" class="catalog-toggle" type="button" aria-expanded="false">
         <span>CATÁLOGO</span><span class="catalog-toggle-icon">+</span>
@@ -49,17 +63,48 @@
 
 <div id="modal" class="modal hidden"><div class="modal-card"><button class="close">×</button><div id="modalContent"></div></div></div>
 
-<div id="loginModal" class="modal hidden"><div class="login-card"><button class="close">×</button><div class="login-logo"><img src="logo-maxigafas.png"></div><h2>ACCESO ADMINISTRADOR</h2><p>INGRESA CON EL CORREO Y LA CONTRASEÑA DEL USUARIO ADMINISTRADOR CREADO EN SUPABASE.</p><input id="adminUser" type="email" placeholder="CORREO DEL ADMINISTRADOR" autocomplete="username"><input id="adminPass" type="password" placeholder="CONTRASEÑA" autocomplete="current-password"><button id="loginSubmit" class="primary-btn">INGRESAR</button><div id="loginError" class="login-error"></div></div></div>
+<div id="loginModal" class="modal hidden"><div class="login-card"><div class="login-logo"><img src="logo-maxigafas.png"></div><h2>ACCESO ADMINISTRADOR</h2><p>INGRESA CON EL CORREO Y LA CONTRASEÑA DEL USUARIO ADMINISTRADOR CREADO EN SUPABASE.</p><input id="adminUser" type="email" placeholder="CORREO DEL ADMINISTRADOR" autocomplete="username"><input id="adminPass" type="password" placeholder="CONTRASEÑA" autocomplete="current-password"><button id="loginSubmit" class="primary-btn">INGRESAR</button><div id="loginError" class="login-error"></div></div></div>
 
 <div id="admin" class="modal hidden"><div class="admin-card"><button class="close">×</button><div class="admin-head"><div><p>GESTIÓN DE CATÁLOGO</p><h2>ADMINISTRADOR</h2></div></div>
-  <div class="admin-actions"><button id="importBtn" class="primary-btn">IMPORTAR FOTOS</button><button id="addBtn" class="secondary-btn">AGREGAR PRODUCTO</button><button id="exportBtn" class="secondary-btn">EXPORTAR CATÁLOGO</button></div>
+  <div class="admin-actions"><button id="importBtn" class="primary-btn">IMPORTAR FOTOS</button><button id="addBtn" class="secondary-btn">AGREGAR PRODUCTO</button><button id="exportBtn" class="secondary-btn">EXPORTAR CATÁLOGO</button><button id="managePinsBtn" class="secondary-btn pin-management-button" type="button" aria-expanded="false" aria-controls="pinManagement">GESTIONAR PIN DE ACCESO <span aria-hidden="true">+</span></button><button id="logoutBtn" class="secondary-btn" type="button">CERRAR SESIÓN</button></div>
+  <section id="pinManagement" class="pin-management hidden" aria-label="GESTIONAR PIN DE ACCESO">
+    <div class="pin-management-heading"><h3>PIN DE ACCESO</h3><p>ELIGE PIN DISTINTOS DE 8 A 12 DÍGITOS. LOS PIN ANTERIORES NO SE MUESTRAN.</p></div>
+    <div class="pin-profile-grid">
+      <form id="wholesalePinForm" class="pin-profile">
+        <div class="pin-profile-heading"><h4>MAYORISTAS</h4><span id="wholesalePinStatus" class="pin-status">POR VERIFICAR</span></div>
+        <p>ACCESO A AMBOS CATÁLOGOS CON PRECIOS Y PROMOCIONES.</p>
+        <label for="wholesalePin">NUEVO PIN</label>
+        <input id="wholesalePin" type="password" inputmode="numeric" autocomplete="new-password" placeholder="8 A 12 DÍGITOS" minlength="8" maxlength="12" pattern="[0-9]{8,12}" required>
+        <label for="wholesaleConfirm">CONFIRMAR PIN</label>
+        <input id="wholesaleConfirm" type="password" inputmode="numeric" autocomplete="new-password" placeholder="REPITE EL PIN" minlength="8" maxlength="12" pattern="[0-9]{8,12}" required>
+        <button id="saveWholesalePin" type="submit" class="primary-btn">GUARDAR PIN MAYORISTAS</button>
+        <p id="wholesalePinMessage" class="pin-message" role="status" aria-live="polite"></p>
+      </form>
+      <form id="retailPinForm" class="pin-profile">
+        <div class="pin-profile-heading"><h4>AL DETAL</h4><span id="retailPinStatus" class="pin-status">POR VERIFICAR</span></div>
+        <p>ACCESO A AMBOS CATÁLOGOS SIN PRECIOS NI PROMOCIONES.</p>
+        <label for="retailPin">NUEVO PIN</label>
+        <input id="retailPin" type="password" inputmode="numeric" autocomplete="new-password" placeholder="8 A 12 DÍGITOS" minlength="8" maxlength="12" pattern="[0-9]{8,12}" required>
+        <label for="retailConfirm">CONFIRMAR PIN</label>
+        <input id="retailConfirm" type="password" inputmode="numeric" autocomplete="new-password" placeholder="REPITE EL PIN" minlength="8" maxlength="12" pattern="[0-9]{8,12}" required>
+        <button id="saveRetailPin" type="submit" class="primary-btn">GUARDAR PIN AL DETAL</button>
+        <p id="retailPinMessage" class="pin-message" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+    <p class="pin-management-note">AL CAMBIAR UN PIN SE INVALIDAN LAS SESIONES ANTERIORES DE ESE PERFIL. COMPARTE CADA PIN ÚNICAMENTE CON SUS DESTINATARIOS.</p>
+  </section>
   <input id="fileInput" type="file" accept="image/*" multiple hidden><input id="folderInput" type="file" accept="image/*" webkitdirectory directory multiple hidden>
+  <section id="importOptions" class="import-options hidden">
+    <label>CATÁLOGO DE DESTINO<select id="importCatalog"><option value="monturas">MONTURAS</option><option value="sol">GAFAS DE SOL</option></select></label>
+    <fieldset id="importSunFields" class="sun-fields hidden"><legend>CATEGORÍAS DE GAFAS DE SOL</legend><div id="importSunCategories" class="sun-checkboxes"></div></fieldset>
+    <div class="import-option-actions"><button id="chooseImportFolder" type="button" class="primary-btn">SELECCIONAR CARPETA</button><button id="cancelImport" type="button" class="text-btn">CANCELAR</button></div>
+  </section>
   <div id="productForm" class="form hidden">
     <div class="form-title"><span id="formTitle">NUEVO PRODUCTO</span><button id="cancelEdit" class="text-btn">CANCELAR</button></div>
     <div class="photo-upload"><div id="previewSlots" class="preview-slots"></div><label id="photoDropZone" class="upload-box">+ AGREGAR FOTOS (MÁX. 3)<span class="drop-hint">O ARRASTRA LAS FOTOS DESDE TU ESCRITORIO AQUÍ</span><input id="pImages" type="file" accept="image/*" multiple hidden></label></div>
     <div id="cropEditor" class="crop-editor hidden">
       <div class="crop-editor-head">
-        <div><strong>AJUSTAR PREVISUALIZACIÓN</strong><small>LA IMAGEN ORIGINAL NO SE MODIFICA. SOLO CAMBIA CÓMO SE VE EN LA TARJETA.</small></div>
+        <div><strong>AJUSTAR PREVISUALIZACIÓN</strong><small>LA IMAGEN ORIGINAL NO SE MODIFICA. SOLO CAMBIA CÓMO SE VE EN LA TARJETA.</small><small id="cropRatioHint" class="hidden">FORMATO VERTICAL 3:4 · 1086 × 1448 PX · ZOOM 100% PARA VER LA FOTO COMPLETA.</small></div>
         <div style="display:flex;gap:8px;align-items:center"><button id="cropSave" type="button" class="primary-btn crop-save-btn">GUARDAR AJUSTE</button><button id="cropReset" type="button" class="text-btn">RESTABLECER</button></div>
       </div>
       <div id="cropImageSelect" class="crop-image-select"></div>
@@ -77,12 +122,15 @@
       <label>REFERENCIA<input id="pRef"></label>
       <label>MARCA<input id="pBrand" placeholder="EJ. NYRON"></label>
       <label>MODELO<input id="pModel"></label>
-      <label>MEDIDAS<input id="pMeasures" placeholder="EJ. 52□18-140"></label>
-      <label>MATERIAL<input id="pMaterial" placeholder="EJ. ACETATO"></label>
-      <label>CATEGORÍA<select id="pCat"></select></label>
-      <label>SUBCATEGORÍA<select id="pSubcat"></select></label>
+      <label id="measureField">MEDIDAS<input id="pMeasures" placeholder="EJ. 52□18-140"></label>
+      <label id="materialField">MATERIAL<input id="pMaterial" placeholder="EJ. ACETATO"></label>
+      <label>CATÁLOGO<select id="pCatalog"><option value="monturas">MONTURAS</option><option value="sol">GAFAS DE SOL</option></select></label>
+      <label id="frameCategoryField">CATEGORÍA<select id="pCat"></select></label>
+      <label id="frameSubcategoryField">SUBCATEGORÍA<select id="pSubcat"></select></label>
+      <fieldset id="sunCategoryField" class="sun-fields full hidden"><legend>CATEGORÍAS DE GAFAS DE SOL</legend><small>PUEDES SELECCIONAR VARIAS CATEGORÍAS PARA UNA SOLA REFERENCIA.</small><div id="pSunCategories" class="sun-checkboxes"></div></fieldset>
       <label>PRECIO<input id="pPrice" type="number" min="0"></label>
       <label class="promo-toggle"><span>NOVEDAD · NUEVA COLECCIÓN</span><input id="pNovedad" type="checkbox"></label>
+      <label class="promo-toggle visibility-field"><span>VISIBLE EN EL CATÁLOGO PÚBLICO</span><input id="pVisible" type="checkbox" checked></label>
       <label class="promo-toggle"><span>PROMOCIÓN ACTIVA</span><input id="pPromoActive" type="checkbox"></label>
       <div id="promotionFields" class="promotion-fields full hidden">
         <label>NOMBRE DE PROMOCIÓN<input id="pPromoName" placeholder="EJ. BLACK NOVEMBER"></label>
@@ -95,9 +143,16 @@
     </div>
     <button id="saveProduct" class="primary-btn">GUARDAR PRODUCTO</button>
   </div>
-  <div id="adminList" class="admin-list"></div><div id="importInfo" class="import-info"></div>
+  <div id="importInfo" class="import-info" role="status" aria-live="polite"></div>
+  <section class="admin-filters" aria-label="FILTRAR REFERENCIAS">
+    <input id="adminSearch" type="search" placeholder="BUSCAR REFERENCIA O MARCA" aria-label="BUSCAR REFERENCIAS">
+    <select id="adminCatalogFilter" aria-label="CATÁLOGO"><option value="todos">TODOS LOS CATÁLOGOS</option><option value="monturas">MONTURAS</option><option value="sol">GAFAS DE SOL</option></select>
+    <select id="adminVisibilityFilter" aria-label="VISIBILIDAD"><option value="todos">TODOS LOS ESTADOS</option><option value="visible">VISIBLES</option><option value="hidden">OCULTOS</option></select>
+  </section>
+  <div id="adminListCount" class="admin-list-count" aria-live="polite"></div>
+  <div id="adminList" class="admin-list"></div>
 </div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js"></script>
+<script src="app.js?v=26"></script>
 
 </body></html>
