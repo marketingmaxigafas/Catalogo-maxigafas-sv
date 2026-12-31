@@ -3,18 +3,37 @@
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
   <title>CATÁLOGO MAXIGAFAS</title>
-  <link rel="stylesheet" href="style.css?v=26">
+  <link rel="stylesheet" href="style.css?v=28">
 </head>
 <body class="home-view public-access-locked">
-<section id="pinGate" class="pin-gate" aria-labelledby="pinTitle">
-  <form id="pinForm" class="pin-card">
+<section id="pinGate" class="pin-gate" aria-label="ACCESO AL CATÁLOGO">
+  <div class="pin-card access-card">
     <img class="pin-logo" src="logo-maxigafas.png" alt="MAXIGAFAS">
-    <h1 id="pinTitle">ACCESO AL CATÁLOGO</h1>
-    <label for="publicPin">INGRESA TU PIN DE ACCESO</label>
-    <input id="publicPin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" minlength="8" pattern="[0-9]{8,12}" required placeholder="PIN DE ACCESO">
-    <button id="pinSubmit" type="submit" class="primary-btn">INGRESAR</button>
-    <p id="pinError" class="pin-message" role="status" aria-live="polite"></p>
-  </form>
+    <div id="accessChoice">
+      <h1 id="accessChoiceTitle">BIENVENIDOS</h1>
+      <div class="access-options">
+        <button type="button" id="chooseWholesale" class="access-option access-wholesale">
+          <span class="access-icon icon-store" aria-hidden="true"><span></span></span>
+          <span class="access-option-text"><strong>CATÁLOGO MAYORISTA</strong><small>ÓPTICAS Y DISTRIBUIDORES</small></span>
+          <span class="access-arrow" aria-hidden="true">›</span>
+        </button>
+        <button type="button" id="chooseRetail" class="access-option access-retail">
+          <span class="access-icon icon-glasses" aria-hidden="true"><span></span></span>
+          <span class="access-option-text"><strong>CATÁLOGO AL DETAL</strong><small>CLIENTES PARTICULARES</small></span>
+          <span class="access-arrow" aria-hidden="true">›</span>
+        </button>
+      </div>
+      <p id="accessChoiceMessage" class="pin-message" role="status" aria-live="polite"></p>
+    </div>
+    <form id="pinForm" class="access-pin-form hidden" aria-labelledby="pinTitle">
+      <button type="button" id="backAccessChoice" class="access-back">‹ VOLVER</button>
+      <h1 id="pinTitle">ACCESO MAYORISTA</h1>
+      <label for="publicPin">INGRESA TU PIN DE ACCESO</label>
+      <input id="publicPin" type="password" inputmode="text" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" pattern="[A-Za-z0-9]+" required placeholder="PIN DE ACCESO">
+      <button id="pinSubmit" type="submit" class="primary-btn">INGRESAR</button>
+      <p id="pinError" class="pin-message" role="status" aria-live="polite"></p>
+    </form>
+  </div>
 </section>
 <header class="header">
   <div class="brand-area"><div class="logo-slot"><img id="brandLogo" src="logo-maxigafas.png" alt="MAXIGAFAS"></div></div>
@@ -34,7 +53,7 @@
 </header>
 <div id="publicAccessBar" class="public-access-bar hidden">
   <span id="publicAccessLabel"></span>
-  <button id="publicLogout" type="button" class="back-home">CAMBIAR PIN / SALIR</button>
+  <button id="publicLogout" type="button" class="back-home">CAMBIAR TIPO DE CATÁLOGO</button>
 </div>
 
 
@@ -75,5 +94,5 @@
 <div id="modal" class="modal hidden"><div class="modal-card"><button class="close">×</button><div id="modalContent"></div></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js?v=26"></script>
+<script src="app.js?v=28"></script>
 </body></html>

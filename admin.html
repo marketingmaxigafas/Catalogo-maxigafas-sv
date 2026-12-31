@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
   <title>ADMINISTRACIÓN · MAXIGAFAS</title>
-  <link rel="stylesheet" href="style.css?v=26">
+  <link rel="stylesheet" href="style.css?v=28">
 </head>
 <body class="admin-portal home-view admin-access-locked">
 <header class="header">
@@ -68,30 +68,24 @@
 <div id="admin" class="modal hidden"><div class="admin-card"><button class="close">×</button><div class="admin-head"><div><p>GESTIÓN DE CATÁLOGO</p><h2>ADMINISTRADOR</h2></div></div>
   <div class="admin-actions"><button id="importBtn" class="primary-btn">IMPORTAR FOTOS</button><button id="addBtn" class="secondary-btn">AGREGAR PRODUCTO</button><button id="exportBtn" class="secondary-btn">EXPORTAR CATÁLOGO</button><button id="managePinsBtn" class="secondary-btn pin-management-button" type="button" aria-expanded="false" aria-controls="pinManagement">GESTIONAR PIN DE ACCESO <span aria-hidden="true">+</span></button><button id="logoutBtn" class="secondary-btn" type="button">CERRAR SESIÓN</button></div>
   <section id="pinManagement" class="pin-management hidden" aria-label="GESTIONAR PIN DE ACCESO">
-    <div class="pin-management-heading"><h3>PIN DE ACCESO</h3><p>ELIGE PIN DISTINTOS DE 8 A 12 DÍGITOS. LOS PIN ANTERIORES NO SE MUESTRAN.</p></div>
+    <div class="pin-management-heading"><h3>PIN DE ACCESO</h3><p>ELIGE UNA CLAVE DE LETRAS Y/O NÚMEROS, SIN LONGITUD FIJA. DISTINGUE MAYÚSCULAS DE MINÚSCULAS. EL PIN ANTERIOR NO SE MUESTRA.</p></div>
     <div class="pin-profile-grid">
       <form id="wholesalePinForm" class="pin-profile">
         <div class="pin-profile-heading"><h4>MAYORISTAS</h4><span id="wholesalePinStatus" class="pin-status">POR VERIFICAR</span></div>
         <p>ACCESO A AMBOS CATÁLOGOS CON PRECIOS Y PROMOCIONES.</p>
         <label for="wholesalePin">NUEVO PIN</label>
-        <input id="wholesalePin" type="password" inputmode="numeric" autocomplete="new-password" placeholder="8 A 12 DÍGITOS" minlength="8" maxlength="12" pattern="[0-9]{8,12}" required>
+        <input id="wholesalePin" type="password" inputmode="text" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="new-password" placeholder="LETRAS Y/O NÚMEROS" pattern="[A-Za-z0-9]+" required>
         <label for="wholesaleConfirm">CONFIRMAR PIN</label>
-        <input id="wholesaleConfirm" type="password" inputmode="numeric" autocomplete="new-password" placeholder="REPITE EL PIN" minlength="8" maxlength="12" pattern="[0-9]{8,12}" required>
+        <input id="wholesaleConfirm" type="password" inputmode="text" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="new-password" placeholder="REPITE EL PIN" pattern="[A-Za-z0-9]+" required>
         <button id="saveWholesalePin" type="submit" class="primary-btn">GUARDAR PIN MAYORISTAS</button>
         <p id="wholesalePinMessage" class="pin-message" role="status" aria-live="polite"></p>
       </form>
-      <form id="retailPinForm" class="pin-profile">
-        <div class="pin-profile-heading"><h4>AL DETAL</h4><span id="retailPinStatus" class="pin-status">POR VERIFICAR</span></div>
-        <p>ACCESO A AMBOS CATÁLOGOS SIN PRECIOS NI PROMOCIONES.</p>
-        <label for="retailPin">NUEVO PIN</label>
-        <input id="retailPin" type="password" inputmode="numeric" autocomplete="new-password" placeholder="8 A 12 DÍGITOS" minlength="8" maxlength="12" pattern="[0-9]{8,12}" required>
-        <label for="retailConfirm">CONFIRMAR PIN</label>
-        <input id="retailConfirm" type="password" inputmode="numeric" autocomplete="new-password" placeholder="REPITE EL PIN" minlength="8" maxlength="12" pattern="[0-9]{8,12}" required>
-        <button id="saveRetailPin" type="submit" class="primary-btn">GUARDAR PIN AL DETAL</button>
-        <p id="retailPinMessage" class="pin-message" role="status" aria-live="polite"></p>
-      </form>
+      <div class="pin-profile pin-profile-public">
+        <div class="pin-profile-heading"><h4>AL DETAL</h4><span class="pin-status is-configured">ACCESO LIBRE</span></div>
+        <p>SIN PIN. LOS CLIENTES PUEDEN VER LOS DOS CATÁLOGOS SIN PRECIOS NI DESCUENTOS.</p>
+      </div>
     </div>
-    <p class="pin-management-note">AL CAMBIAR UN PIN SE INVALIDAN LAS SESIONES ANTERIORES DE ESE PERFIL. COMPARTE CADA PIN ÚNICAMENTE CON SUS DESTINATARIOS.</p>
+    <p class="pin-management-note">AL CAMBIAR EL PIN SE INVALIDAN LAS SESIONES MAYORISTAS ANTERIORES. COMPÁRTELO ÚNICAMENTE CON TUS CLIENTES MAYORISTAS.</p>
   </section>
   <input id="fileInput" type="file" accept="image/*" multiple hidden><input id="folderInput" type="file" accept="image/*" webkitdirectory directory multiple hidden>
   <section id="importOptions" class="import-options hidden">
@@ -153,6 +147,6 @@
   <div id="adminList" class="admin-list"></div>
 </div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js?v=26"></script>
+<script src="app.js?v=28"></script>
 
 </body></html>

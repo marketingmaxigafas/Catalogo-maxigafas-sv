@@ -163,3 +163,92 @@
  .public-access-bar{justify-content:space-between;gap:8px;font-size:9px}
  .public-access-bar button{font-size:9px;padding:8px 10px}
 }
+
+/* V27 · Entrada compacta, opción 3. Mismo acceso en escritorio y móvil. */
+.access-card{width:min(100%,480px);padding:35px 28px 24px;gap:19px;border-radius:26px}
+.access-card .pin-logo{width:230px;height:96px;max-width:100%;margin:0;object-fit:contain}
+.access-card h1{font-size:20px;margin:5px 0 22px;letter-spacing:.06em;color:#142846}
+.access-options{display:grid;gap:12px}
+.access-option{display:grid;grid-template-columns:38px minmax(0,1fr) 16px;gap:13px;align-items:center;width:100%;min-height:88px;border:1px solid transparent;border-radius:14px;padding:17px 18px;text-align:left;cursor:pointer;transition:box-shadow .18s,transform .18s}
+.access-wholesale{background:#0755bc;color:#fff;box-shadow:0 6px 14px #0755bc20}
+.access-retail{background:#f0f5fc;border-color:#d8e4f5;color:#0755bc}
+.access-option-text{min-width:0;display:grid;gap:5px}
+.access-option strong{font-size:clamp(14px,3.8vw,16px);line-height:1.3;letter-spacing:.02em;font-weight:800;overflow-wrap:anywhere}
+.access-option small{font-size:10px;font-weight:600;letter-spacing:.04em;line-height:1.35}
+.access-wholesale small{color:#e6f0ff}
+.access-retail small{color:#53657f}
+.access-arrow{font-family:Arial,sans-serif;font-size:31px;font-weight:400;line-height:1;text-align:right}
+.access-option:hover{transform:translateY(-1px);box-shadow:0 8px 19px #123c741f}
+.access-option:focus-visible,.access-back:focus-visible{outline:3px solid #75a9fc;outline-offset:3px}
+.access-option:disabled,.access-back:disabled{cursor:wait;opacity:.67;transform:none}
+.access-icon{display:block;width:36px;height:36px;position:relative;color:inherit}
+.icon-store:before{content:"";position:absolute;inset:12px 4px 4px;border:2px solid currentColor;border-radius:2px}
+.icon-store:after{content:"";position:absolute;left:1px;right:1px;top:3px;height:12px;border:2px solid currentColor;border-radius:3px 3px 5px 5px;background:repeating-linear-gradient(90deg,transparent 0 5px,currentColor 5px 7px)}
+.icon-store span{position:absolute;left:15px;bottom:4px;height:12px;width:10px;border:2px solid currentColor;border-bottom:0;border-radius:2px 2px 0 0}
+.icon-glasses:before,.icon-glasses:after{content:"";position:absolute;top:11px;width:15px;height:13px;border:2px solid currentColor;border-radius:5px 5px 7px 7px}
+.icon-glasses:before{left:0}.icon-glasses:after{right:0}
+.icon-glasses span{position:absolute;top:14px;left:14px;width:8px;border-top:2px solid currentColor}
+#accessChoiceMessage{font-size:11px;min-height:0;margin-top:14px}
+#accessChoiceMessage:empty{display:none}
+.access-pin-form{display:grid;gap:15px}
+.access-pin-form h1{margin:0 0 7px}
+.access-back{justify-self:start;border:0;padding:8px 0;background:transparent;color:#0755bc;font-size:12px;font-weight:800;letter-spacing:.04em;min-height:40px}
+.pin-profile-public{background:#edf5ff}
+@media(max-width:650px){
+  .pin-gate{padding:20px 14px}
+  .access-card{padding:28px 20px 22px;gap:12px;border-radius:21px}
+  .access-card .pin-logo{width:210px;height:91px}
+  .access-card h1{font-size:17px;margin-bottom:17px}
+  .access-option{grid-template-columns:34px minmax(0,1fr) 14px;min-height:84px;gap:11px;padding:15px 13px}
+  .access-option strong{font-size:14px}
+  .access-option small{font-size:10px}
+  .access-icon{transform:scale(.9);transform-origin:left center}
+  .public-access-bar{flex-wrap:wrap;gap:6px;padding:8px 4vw}
+  .public-access-bar .back-home{min-height:38px;white-space:normal;max-width:60%;text-align:center}
+}
+@media(max-width:350px){
+  .access-card{padding:24px 14px 20px}
+  .access-option{gap:8px;padding:13px 10px;grid-template-columns:29px minmax(0,1fr) 11px}
+  .access-option strong{font-size:12px}.access-option small{font-size:9px}
+  .access-icon{transform:scale(.78)}
+}
+@media(prefers-reduced-motion:reduce){.access-option{transition:none}}
+
+/* V27 · Adaptación del catálogo público a pantallas angostas y tabletas. */
+@media(max-width:750px){
+  body:not(.admin-portal) .header{min-height:0;padding:10px 4vw;display:flex;align-items:stretch;gap:4px;position:relative}
+  body:not(.admin-portal) .brand-area{height:64px;justify-content:center}
+  body:not(.admin-portal) .logo-slot{width:200px;height:60px;margin:auto}
+  body:not(.admin-portal) .header-tools{width:100%;max-width:none;min-width:0;display:block;padding:0}
+  body:not(.admin-portal) .search-wrap{width:100%;margin:0}
+  body:not(.admin-portal) .catalog-sort-controls{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+  body:not(.admin-portal) .sort-label{grid-column:1/-1}
+  body:not(.admin-portal) .catalog-sort-controls select{width:100%;min-width:0;min-height:40px}
+  body:not(.admin-portal) #sortDiscount{grid-column:1/-1}
+  body:not(.admin-portal) .catalog-layout{grid-template-columns:minmax(0,1fr);gap:13px;padding:12px 4vw 40px}
+  body:not(.admin-portal) .sidebar{position:static;top:auto}
+  body:not(.admin-portal) .catalog-content{min-width:0}
+  body:not(.admin-portal) .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  body:not(.admin-portal) .card{min-width:0;overflow:hidden}
+  body:not(.admin-portal) .card .ref,body:not(.admin-portal) .card .meta,body:not(.admin-portal) .card .promo-badge{overflow-wrap:anywhere}
+  body:not(.admin-portal) .catalog-navigation{flex-wrap:wrap;gap:9px}
+  body:not(.admin-portal) .detail{grid-template-columns:minmax(0,1fr);gap:18px}
+  body:not(.admin-portal) .detail>div{min-width:0;overflow-wrap:anywhere}
+  body:not(.admin-portal) .modal{padding:12px}
+  body:not(.admin-portal) .modal-card{max-height:94dvh;padding:30px 14px 18px}
+  body:not(.admin-portal) .toolbar{gap:6px;flex-wrap:wrap}
+  body:not(.admin-portal) .toolbar select{max-width:100%}
+  body:not(.admin-portal).home-view .header{min-height:84px;align-items:center;justify-content:center}
+  body:not(.admin-portal) .catalog-home{min-height:calc(100svh - 130px);padding:22px 0 44px}
+}
+@media(max-width:350px){
+  body:not(.admin-portal) .card .info{padding:9px}
+  body:not(.admin-portal) .card .ref{font-size:12px}
+  body:not(.admin-portal) .public-access-bar{font-size:9px}
+}
+@media(max-width:750px){
+  body:not(.admin-portal).home-view .header-tools{display:none}
+}
+
+/* V28 · Los PIN alfanuméricos respetan mayúsculas y minúsculas. */
+#publicPin,#wholesalePin,#wholesaleConfirm{text-transform:none;letter-spacing:.1em}

@@ -35,7 +35,7 @@ let publicChecking = false;
 let publicTimer = null;
 let publicLoginBusy = false;
 let pinSaving = false;
-const PUBLIC_SESSION_KEY = 'maxigafas-catalog-v26-token';
+const LEGACY_PUBLIC_SESSION_KEY = 'maxigafas-catalog-v26-token';
 let currentCatalog = null;
 let catalogReady = false;
 let loadError = false;
@@ -67,7 +67,7 @@ function productCategoryLabel(p) {
 function catalogName(line) { return line === 'sol' ? SOL : 'MONTURAS'; }
 
 function canSeePrices() { return isAdmin() || (!ADMIN_PORTAL && publicProfile === 'mayorista' && Boolean(publicToken)); }
-function hasCatalogAccess() { return ADMIN_PORTAL ? isAdmin() : Boolean(publicProfile && publicToken && catalogReady); }
+function hasCatalogAccess() { return ADMIN_PORTAL ? isAdmin() : Boolean(catalogReady && (publicProfile === 'detal' || (publicProfile === 'mayorista' && publicToken))); }
 
 function selectCatalog(line) {
   if (!hasCatalogAccess()) return;
@@ -1041,14 +1041,9 @@ function togglePromotionFields() {
   $('#promotionFields')?.classList.toggle('hidden', !active);
 }
 
-// V26: Acceso de clientes. Solo el servidor emite y valida el perfil.
-// No se guarda el PIN ni se guarda el catálogo o sus precios en el navegador.
-function storePublicToken(token) {
-  try {
-    if (token) sessionStorage.setItem(PUBLIC_SESSION_KEY,token);
-    else sessionStorage.removeItem(PUBLIC_SESSION_KEY);
-  } catch (_) {}
-}
+// V27: el público al detal usa una RPC sin datos monetarios, sin PIN ni token.
+// Mayoristas conservan el PIN y la validación de sesión de Supabase.
+// Una recarga siempre muestra la selección de tipo de catálogo.
 function clearCatalogData() {
   products = []; categories = []; subcategories = []; brands = [];
   catalogReady = false; loadError = false; currentCatalog = null;
@@ -1068,63 +1063,98 @@ function resetPublicAccess(message = '') {
   publicToken = null; publicProfile = null;
   if (publicTimer) clearInterval(publicTimer);
   publicTimer = null;
-  storePublicToken(null);
   clearCatalogData();
   document.body.classList.add('public-access-locked');
   $('#publicAccessBar').classList.add('hidden');
   $('#pinGate').classList.remove('hidden');
+  $('#accessChoice').classList.remove('hidden');
+  $('#pinForm').classList.add('hidden');
   $('#publicPin').value = '';
   $('#sortDiscount').classList.add('hidden');
-  $('#pinError').textContent = message;
+  $('#pinError').textContent = '';
+  $('#accessChoiceMessage').textContent = message;
+}
+function setPublicBusy(busy) {
+  publicLoginBusy = busy;
+  for (const id of ['#chooseWholesale','#chooseRetail','#pinSubmit','#backAccessChoice']) $(id).disabled = busy;
+}
+function showWholesalePin() {
+  if (ADMIN_PORTAL || publicLoginBusy) return;
+  resetPublicAccess();
+  $('#accessChoice').classList.add('hidden');
+  $('#pinForm').classList.remove('hidden');
+  $('#publicPin').focus();
+}
+function showAccessChoices() {
+  if (ADMIN_PORTAL || publicLoginBusy) return;
+  resetPublicAccess();
+  $('#chooseWholesale').focus();
 }
 async function rpcData(name,args = {}) {
   const {data,error} = await sb.rpc(name,args);
   if (error) throw new Error(error.message || 'NO SE PUDO CONECTAR CON SUPABASE.');
   return data;
 }
-function validPublicProfile(profile) { return profile === 'mayorista' || profile === 'detal'; }
-async function loadPublicCatalog(token,generation) {
-  if (ADMIN_PORTAL || !token) return false;
+async function loadPublicCatalog(profile,token,generation) {
+  if (ADMIN_PORTAL || !['mayorista','detal'].includes(profile) || (profile === 'mayorista' && !token)) return false;
   const rows = [], images = [];
-  let offset = 0, profile = null, references = null;
+  let offset = 0, references = null;
   const pageSize = 150;
+  const wholesale = profile === 'mayorista';
   for (;;) {
-    const page = await rpcData('maxigafas_v26_catalog',{p_token:token,p_offset:offset,p_limit:pageSize});
+    const args = {p_offset:offset,p_limit:pageSize};
+    if (wholesale) args.p_token = token;
+    const page = await rpcData(wholesale ? 'maxigafas_v26_catalog' : 'maxigafas_v27_retail_catalog',args);
     if (generation !== publicGeneration) return false;
-    if (!page?.ok || !validPublicProfile(page.profile) || (profile && page.profile !== profile)) {
-      resetPublicAccess('TU ACCESO TERMINÓ. INGRESA EL PIN NUEVAMENTE.');
+    if (!page?.ok || page.profile !== profile) {
+      resetPublicAccess(wholesale ? 'TU ACCESO TERMINÓ. INGRESA EL PIN NUEVAMENTE.' : 'NO SE PUDO CARGAR EL CATÁLOGO. INTENTA NUEVAMENTE.');
       return false;
     }
     if (!Array.isArray(page.products) || !Array.isArray(page.images)) throw new Error('RESPUESTA DEL CATÁLOGO NO VÁLIDA.');
-    profile = page.profile;
+    // Defensa adicional: no aceptar una respuesta al detal que contenga valores monetarios.
+    if (!wholesale && page.products.some(p => ['precio_base','promocion_activa','nombre_promocion','tipo_descuento','valor_descuento','fecha_inicio_promocion','fecha_fin_promocion'].some(k => Object.prototype.hasOwnProperty.call(p,k))))
+      throw new Error('RESPUESTA AL DETAL NO VÁLIDA.');
     if (offset === 0) references = page;
     rows.push(...page.products); images.push(...page.images);
     if (!page.has_more || page.products.length === 0) break;
     offset += page.products.length;
   }
-  // Una rotación de PIN durante la paginación también debe cerrar el acceso.
-  const state = await rpcData('maxigafas_v26_session',{p_token:token});
-  if (generation !== publicGeneration) return false;
-  if (!state?.ok || state.profile !== profile) {
-    resetPublicAccess('TU ACCESO TERMINÓ. INGRESA EL PIN NUEVAMENTE.');
-    return false;
+  // Validar la sesión mayorista después de completar todas las páginas.
+  if (wholesale) {
+    const state = await rpcData('maxigafas_v26_session',{p_token:token});
+    if (generation !== publicGeneration) return false;
+    if (!state?.ok || state.profile !== 'mayorista') {
+      resetPublicAccess('TU ACCESO TERMINÓ. INGRESA EL PIN NUEVAMENTE.');
+      return false;
+    }
   }
-  publicToken = token; publicProfile = profile;
+  publicToken = wholesale ? token : null; publicProfile = profile;
   categories = references?.categories || []; brands = references?.brands || [];
   subcategories = references?.subcategories || [];
   applyProductRows(rows,images);
   catalogReady = true; loadError = false;
-  storePublicToken(token);
   $('#pinGate').classList.add('hidden');
   document.body.classList.remove('public-access-locked');
-  $('#publicAccessLabel').textContent = profile === 'mayorista' ? 'MAYORISTAS · CON PRECIOS' : 'AL DETAL · SIN PRECIOS';
+  $('#publicAccessLabel').textContent = wholesale ? 'CATÁLOGO MAYORISTA' : 'CATÁLOGO AL DETAL';
   $('#publicAccessBar').classList.remove('hidden');
   $('#sortDiscount').classList.toggle('hidden',!canSeePrices());
   $('#sortDiscount').value = 'none';
   populateCatalogSortControls(); renderAccordion(); render();
   if (publicTimer) clearInterval(publicTimer);
-  publicTimer = setInterval(checkPublicSession,60000);
+  publicTimer = wholesale ? setInterval(checkPublicSession,60000) : null;
+  window.scrollTo({top:0,behavior:'instant'});
   return true;
+}
+async function enterRetail() {
+  if (ADMIN_PORTAL || publicLoginBusy) return;
+  resetPublicAccess();
+  setPublicBusy(true);
+  const generation = ++publicGeneration;
+  $('#accessChoiceMessage').textContent = 'CARGANDO CATÁLOGO…';
+  try { await loadPublicCatalog('detal',null,generation); }
+  catch (_) {
+    if (generation === publicGeneration) resetPublicAccess('NO SE PUDO CARGAR EL CATÁLOGO. INTENTA NUEVAMENTE O CONTACTA A MAXIGAFAS.');
+  } finally { setPublicBusy(false); }
 }
 async function checkPublicSession() {
   if (ADMIN_PORTAL || !publicToken || publicChecking) return;
@@ -1140,31 +1170,37 @@ async function checkPublicSession() {
 }
 async function loginPublic(e) {
   e?.preventDefault();
-  if (ADMIN_PORTAL || publicLoginBusy) return;
-  const pin = $('#publicPin').value.trim();
-  if (!/^[0-9]{8,12}$/.test(pin)) {
-    $('#pinError').textContent = 'INGRESA UN PIN DE 8 A 12 DÍGITOS.'; return;
+  if (ADMIN_PORTAL || publicLoginBusy || $('#pinForm').classList.contains('hidden')) return;
+  const pin = $('#publicPin').value;
+  if (!pin || /[^A-Za-z0-9]/.test(pin)) {
+    $('#pinError').textContent = 'INGRESA UNA CLAVE CON LETRAS Y/O NÚMEROS.'; return;
   }
-  publicLoginBusy = true;
+  setPublicBusy(true);
   const generation = ++publicGeneration;
-  $('#pinSubmit').disabled = true;
   $('#pinError').textContent = 'VALIDANDO ACCESO…';
+  let issuedToken = null;
   try {
     const result = await rpcData('maxigafas_v26_login',{p_pin:pin});
     $('#publicPin').value = '';
     if (generation !== publicGeneration) return;
-    if (!result?.ok || !validPublicProfile(result.profile) || !/^[a-f0-9]{64}$/.test(result.token || '')) {
+    if (!result?.ok || result.profile !== 'mayorista' || !/^[a-f0-9]{64}$/.test(result.token || '')) {
       $('#pinError').textContent = result?.code === 'locked' ? 'DEMASIADOS INTENTOS. ESPERA UNOS MINUTOS Y VUELVE A INTENTAR.' :
-        result?.code === 'setup' ? 'EL ACCESO AL CATÁLOGO TODAVÍA NO ESTÁ CONFIGURADO. CONTACTA A MAXIGAFAS.' : 'PIN INCORRECTO. VERIFICA E INTENTA NUEVAMENTE.';
+        result?.code === 'setup' ? 'EL PIN MAYORISTA TODAVÍA NO ESTÁ CONFIGURADO. CONTACTA A MAXIGAFAS.' : 'PIN INCORRECTO. VERIFICA E INTENTA NUEVAMENTE.';
+      if (result?.ok && result.token) { try { await rpcData('maxigafas_v26_logout',{p_token:result.token}); } catch (_) {} }
       return;
     }
+    issuedToken = result.token;
     $('#pinError').textContent = 'CARGANDO CATÁLOGO…';
-    await loadPublicCatalog(result.token,generation);
+    const loaded = await loadPublicCatalog('mayorista',issuedToken,generation);
+    if (loaded) issuedToken = null;
   } catch (_) {
-    if (generation === publicGeneration) resetPublicAccess('NO SE PUDO VALIDAR EL ACCESO. INTENTA NUEVAMENTE O CONTACTA A MAXIGAFAS.');
+    if (generation === publicGeneration) {
+      $('#publicPin').value = '';
+      $('#pinError').textContent = 'NO SE PUDO VALIDAR EL ACCESO. INTENTA NUEVAMENTE O CONTACTA A MAXIGAFAS.';
+    }
   } finally {
-    publicLoginBusy = false;
-    $('#pinSubmit').disabled = false;
+    if (issuedToken) { try { await rpcData('maxigafas_v26_logout',{p_token:issuedToken}); } catch (_) {} }
+    setPublicBusy(false);
   }
 }
 async function logoutPublic() {
@@ -1175,25 +1211,23 @@ async function logoutPublic() {
     try { await rpcData('maxigafas_v26_logout',{p_token:token}); }
     catch (_) {} // El navegador ya no conserva el token ni los productos.
   }
-  $('#publicPin').focus();
+  if (publicProfile === null) $('#chooseWholesale').focus();
 }
 function clearPinManagement() {
   if (!ADMIN_PORTAL) return;
   $('#pinManagement').classList.add('hidden');
   $('#managePinsBtn').setAttribute('aria-expanded','false');
   $('#managePinsBtn').innerHTML = 'GESTIONAR PIN DE ACCESO <span aria-hidden="true">+</span>';
-  ['#wholesalePin','#wholesaleConfirm','#retailPin','#retailConfirm'].forEach(s => $(s).value = '');
-  ['#wholesalePinMessage','#retailPinMessage'].forEach(s => $(s).textContent = '');
+  ['#wholesalePin','#wholesaleConfirm'].forEach(s => $(s).value = '');
+  $('#wholesalePinMessage').textContent = '';
 }
 async function refreshPinStatus() {
   if (!isAdmin()) return;
   const status = await rpcData('maxigafas_v26_admin_status');
   if (!isAdmin()) return;
-  if (!status?.ok) throw new Error('NO SE PUDO COMPROBAR LOS PIN.');
-  for (const [profile,id] of [['mayorista','#wholesalePinStatus'],['detal','#retailPinStatus']]) {
-    $(id).textContent = status[profile] ? 'CONFIGURADO' : 'SIN CONFIGURAR';
-    $(id).classList.toggle('is-configured',Boolean(status[profile]));
-  }
+  if (!status?.ok) throw new Error('NO SE PUDO COMPROBAR EL PIN.');
+  $('#wholesalePinStatus').textContent = status.mayorista ? 'CONFIGURADO' : 'SIN CONFIGURAR';
+  $('#wholesalePinStatus').classList.toggle('is-configured',Boolean(status.mayorista));
 }
 async function togglePinManagement() {
   if (!isAdmin()) return;
@@ -1204,45 +1238,41 @@ async function togglePinManagement() {
   $('#managePinsBtn').setAttribute('aria-expanded','true');
   $('#managePinsBtn').innerHTML = 'GESTIONAR PIN DE ACCESO <span aria-hidden="true">−</span>';
   $('#wholesalePinStatus').textContent = 'VERIFICANDO…';
-  $('#retailPinStatus').textContent = 'VERIFICANDO…';
   try { await refreshPinStatus(); }
-  catch (_) { 
+  catch (_) {
     if (!isAdmin()) return;
     $('#wholesalePinStatus').textContent = 'NO DISPONIBLE';
-    $('#retailPinStatus').textContent = 'NO DISPONIBLE';
-    $('#wholesalePinMessage').textContent = 'VERIFICA LA MIGRACIÓN V26 EN SUPABASE.';
+    $('#wholesalePinMessage').textContent = 'VERIFICA LA MIGRACIÓN V28 EN SUPABASE.';
   }
 }
-async function saveAccessPin(profile,e) {
+async function saveAccessPin(e) {
   e?.preventDefault();
   if (!isAdmin() || pinSaving) return;
-  const wholesale = profile === 'mayorista';
-  const input = $(wholesale ? '#wholesalePin' : '#retailPin');
-  const confirmInput = $(wholesale ? '#wholesaleConfirm' : '#retailConfirm');
-  const message = $(wholesale ? '#wholesalePinMessage' : '#retailPinMessage');
-  const pin = input.value.trim();
-  if (!/^[0-9]{8,12}$/.test(pin)) { message.textContent = 'USA ENTRE 8 Y 12 DÍGITOS.'; return; }
-  if (pin !== confirmInput.value.trim()) { message.textContent = 'LOS PIN NO COINCIDEN.'; return; }
-  if (!confirm('¿GUARDAR EL NUEVO PIN? LOS ACCESOS ANTERIORES DE ESTE PERFIL QUEDARÁN INVALIDADOS.')) return;
+  const input = $('#wholesalePin');
+  const confirmInput = $('#wholesaleConfirm');
+  const message = $('#wholesalePinMessage');
+  const pin = input.value;
+  if (!pin || /[^A-Za-z0-9]/.test(pin)) { message.textContent = 'USA LETRAS Y/O NÚMEROS, SIN ESPACIOS.'; return; }
+  if (pin !== confirmInput.value) { message.textContent = 'LOS PIN NO COINCIDEN.'; return; }
+  if (!confirm('¿GUARDAR EL NUEVO PIN? LOS ACCESOS MAYORISTAS ANTERIORES QUEDARÁN INVALIDADOS.')) return;
   pinSaving = true;
-  $('#saveWholesalePin').disabled = true; $('#saveRetailPin').disabled = true;
+  $('#saveWholesalePin').disabled = true;
   message.textContent = 'GUARDANDO…';
   try {
-    const result = await rpcData('maxigafas_v26_admin_set_pin',{p_profile:profile,p_pin:pin});
+    const result = await rpcData('maxigafas_v26_admin_set_pin',{p_profile:'mayorista',p_pin:pin});
     if (!isAdmin()) return;
     if (!result?.ok) {
-      message.textContent = result?.code === 'same' ? 'EL PIN DEBE SER DIFERENTE AL DEL OTRO PERFIL.' :
-        result?.code === 'format' ? 'USA ENTRE 8 Y 12 DÍGITOS.' : 'NO SE PUDO CONFIGURAR EL PIN.';
+      message.textContent = result?.code === 'format' ? 'USA LETRAS Y/O NÚMEROS, SIN ESPACIOS.' : 'NO SE PUDO CONFIGURAR EL PIN.';
       return;
     }
     input.value = ''; confirmInput.value = '';
-    message.textContent = 'PIN GUARDADO. LOS ACCESOS ANTERIORES ESTÁN INVALIDADOS.';
+    message.textContent = 'PIN GUARDADO. LOS ACCESOS MAYORISTAS ANTERIORES ESTÁN INVALIDADOS.';
     try { await refreshPinStatus(); } catch (_) {}
   } catch (_) {
     if (isAdmin()) message.textContent = 'NO SE PUDO CONFIRMAR EL GUARDADO. VERIFICA SUPABASE Y EL ESTADO.';
   } finally {
     pinSaving = false;
-    $('#saveWholesalePin').disabled = false; $('#saveRetailPin').disabled = false;
+    $('#saveWholesalePin').disabled = false;
   }
 }
 
@@ -1366,8 +1396,7 @@ $('#loginSubmit')?.addEventListener('click', loginAdmin);
 $('#adminPass')?.addEventListener('keydown', e => { if (e.key === 'Enter') loginAdmin(); });
 if (ADMIN_PORTAL) {
   $('#managePinsBtn').addEventListener('click',togglePinManagement);
-  $('#wholesalePinForm').addEventListener('submit',e=>saveAccessPin('mayorista',e));
-  $('#retailPinForm').addEventListener('submit',e=>saveAccessPin('detal',e));
+  $('#wholesalePinForm').addEventListener('submit',saveAccessPin);
   renderSunCheckboxes('#pSunCategories');
   renderSunCheckboxes('#importSunCategories');
   $('#pCatalog').addEventListener('change', updateFormCatalog);
@@ -1445,20 +1474,21 @@ if (ADMIN_PORTAL) sb.auth.onAuthStateChange((_event, session) => {
   }
 });
 
-async function initCatalog() {
-  let token = null;
-  try { token = sessionStorage.getItem(PUBLIC_SESSION_KEY); } catch (_) {}
+function initCatalog() {
+  // Elimina el token guardado por versiones anteriores; V27 abre siempre con las dos opciones.
+  let legacyToken = null;
+  try {
+    legacyToken = sessionStorage.getItem(LEGACY_PUBLIC_SESSION_KEY);
+    sessionStorage.removeItem(LEGACY_PUBLIC_SESSION_KEY);
+  } catch (_) {}
   resetPublicAccess();
-  if (!token || !/^[a-f0-9]{64}$/.test(token)) return;
-  publicLoginBusy = true;
-  const generation = ++publicGeneration;
-  $('#pinSubmit').disabled = true;
-  $('#pinError').textContent = 'VALIDANDO TU ACCESO…';
-  try { await loadPublicCatalog(token,generation); }
-  catch (_) { if (generation === publicGeneration) resetPublicAccess('INGRESA TU PIN PARA CONTINUAR.'); }
-  finally { publicLoginBusy = false; $('#pinSubmit').disabled = false; }
+  if (legacyToken && /^[a-f0-9]{64}$/.test(legacyToken))
+    rpcData('maxigafas_v26_logout',{p_token:legacyToken}).catch(()=>{});
 }
 if (!ADMIN_PORTAL) {
+  $('#chooseWholesale').addEventListener('click',showWholesalePin);
+  $('#chooseRetail').addEventListener('click',enterRetail);
+  $('#backAccessChoice').addEventListener('click',showAccessChoices);
   $('#pinForm').addEventListener('submit',loginPublic);
   $('#publicLogout').addEventListener('click',logoutPublic);
   window.addEventListener('focus',checkPublicSession);
